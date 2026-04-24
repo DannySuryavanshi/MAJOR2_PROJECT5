@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Surya Institute Exam Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --nexus-bg: #020617;
+        --nexus-accent: #4f46e5;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+      }
+
+      body {
+        font-family: "Inter", "SF Pro Text", "SF Pro Display", "Segoe UI", sans-serif;
+        background: radial-gradient(circle at 8% 10%, rgba(79, 70, 229, 0.2), transparent 32%),
+          radial-gradient(circle at 80% 6%, rgba(51, 65, 85, 0.45), transparent 35%),
+          var(--nexus-bg);
+        color: #e2e8f0;
+      }
+
+      .glass {
+        background: linear-gradient(150deg, rgba(15, 23, 42, 0.84), rgba(30, 41, 59, 0.48));
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        backdrop-filter: blur(14px);
+        box-shadow: 0 18px 40px rgba(2, 6, 23, 0.4);
+      }
+
+      .view-enter {
+        animation: viewEnter 420ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      @keyframes viewEnter {
+        0% {
+          opacity: 0;
+          transform: translateY(18px) scale(0.985);
+        }
+        100% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+      }
+
+      .soft-scroll::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+
+      .soft-scroll::-webkit-scrollbar-thumb {
+        border-radius: 999px;
+        background: rgba(100, 116, 139, 0.6);
+      }
+    </style>
+  </head>
+  <body class="text-slate-100 antialiased">
+    <div id="app" class="min-h-screen"></div>
+    <div
+      id="toast-container"
+      class="pointer-events-none fixed right-4 top-4 z-[120] flex max-w-sm flex-col gap-2"
+    ></div>
+
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+      document.addEventListener("DOMContentLoaded", () => {
+        const app = document.getElementById("app");
+        const toastContainer = document.getElementById("toast-container");
+
+        const STORAGE_KEYS = {
+          questionBank: "nexus_exam_question_bank_v1"
+        };
+
+        const SCIENCE_QUESTIONS = [
+          {
+            id: 1,
+            category: "Science",
+            question: "What is the SI unit of force?",
+            options: ["Joule", "Newton", "Pascal", "Watt"],
+            correctAnswer: 1
+          },
+          {
+            id: 2,
+            category: "Science",
+            question: "Which organelle is primarily responsible for photosynthesis in plants?",
+            options: ["Mitochondrion", "Nucleus", "Chloroplast", "Ribosome"],
+            correctAnswer: 2
+          },
+          {
+            id: 3,
+            category: "Science",
+            question: "What is the pH value of pure water at 25 degrees Celsius?",
+            options: ["5", "6", "7", "8"],
+            correctAnswer: 2
+          },
+          {
+            id: 4,
+            category: "Science",
+            question: "What is the approximate speed of light in vacuum?",
+            options: ["3 x 10^6 m/s", "3 x 10^7 m/s", "3 x 10^8 m/s", "3 x 10^9 m/s"],
+            correctAnswer: 2
+          },
+          {
+            id: 5,
+            category: "Science",
+            question: "Which gas is mainly absorbed by blood in the lungs for cellular respiration?",
+            options: ["Nitrogen", "Carbon dioxide", "Oxygen", "Hydrogen"],
+            correctAnswer: 2
+          },
+          {
+            id: 6,
+            category: "Science",
+            question: "Newton's Second Law of Motion is commonly written as:",
+            options: ["E = mc^2", "F = ma", "pV = nRT", "V = IR"],
+            correctAnswer: 1
+          },
+          {
+            id: 7,
+            category: "Science",
+            question: "What does DNA stand for?",
+            options: [
+              "Dynamic Nucleic Acid",
+              "Deoxyribonucleic Acid",
+              "Dinitrogen Acid",
+              "Dual Nucleotide Array"
+            ],
+            correctAnswer: 1
+          },
+          {
+            id: 8,
+            category: "Science",
+            question: "Which is the hardest natural substance known?",
+            options: ["Quartz", "Diamond", "Graphite", "Corundum"],
+            correctAnswer: 1
+          },
+          {
+            id: 9,
+            category: "Science",
+            question: "Which planet is known as the Red Planet?",
+            options: ["Venus", "Jupiter", "Mars", "Mercury"],
+            correctAnswer: 2
+          },
+          {
+            id: 10,
+            category: "Science",
+            question: "The process by which a liquid changes to gas at its surface is called:",
+            options: ["Condensation", "Sublimation", "Evaporation", "Freezing"],
+            correctAnswer: 2
+          },
+          {
+            id: 11,
+            category: "Science",
+            question: "Which hormone helps regulate blood glucose levels?",
+            options: ["Insulin", "Adrenaline", "Thyroxine", "Melatonin"],
+            correctAnswer: 0
+          },
+          {
+            id: 12,
+            category: "Science",
+            question: "A simple microscope primarily uses which type of lens?",
+            options: ["Concave lens", "Convex lens", "Plane mirror", "Cylindrical lens"],
+            correctAnswer: 1
+          },
+          {
+            id: 13,
+            category: "Science",
+            question: "How many bones are there in an average adult human body?",
+            options: ["186", "206", "226", "246"],
+            correctAnswer: 1
+          },
+          {
+            id: 14,
+            category: "Science",
+            question: "The ozone layer is located mainly in which layer of Earth's atmosphere?",
+            options: ["Troposphere", "Stratosphere", "Mesosphere", "Thermosphere"],
+            correctAnswer: 1
+          },
+          {
+            id: 15,
+            category: "Science",
+            question: "What is the SI unit of electric current?",
+            options: ["Volt", "Ohm", "Ampere", "Coulomb"],
+            correctAnswer: 2
+          },
+          {
+            id: 16,
+            category: "Science",
+            question: "Sound cannot travel through:",
+            options: ["Air", "Water", "Steel", "Vacuum"],
+            correctAnswer: 3
+          },
+          {
+            id: 17,
+            category: "Science",
+            question: "What is the chemical formula of water?",
+            options: ["H2O", "CO2", "NaCl", "O2"],
+            correctAnswer: 0
+          },
+          {
+            id: 18,
+            category: "Science",
+            question: "Which vitamin is synthesized in human skin when exposed to sunlight?",
+            options: ["Vitamin A", "Vitamin C", "Vitamin D", "Vitamin K"],
+            correctAnswer: 2
+          },
+          {
+            id: 19,
+            category: "Science",
+            question: "Which metal is liquid at room temperature?",
+            options: ["Mercury", "Lead", "Iron", "Aluminum"],
+            correctAnswer: 0
+          },
+          {
+            id: 20,
+            category: "Science",
+            question: "The basic unit of heredity is called:",
+            options: ["Chromosome", "Cell", "Gene", "Protein"],
+            correctAnswer: 2
+          },
+          {
+            id: 21,
+            category: "Science",
+            question: "Which instrument records earthquake waves?",
+            options: ["Barometer", "Seismograph", "Altimeter", "Galvanometer"],
+            correctAnswer: 1
+          },
+          {
+            id: 22,
+            category: "Science",
+            question: "What is the approximate acceleration due to gravity on Earth?",
+            options: ["4.9 m/s^2", "9.8 m/s^2", "12.8 m/s^2", "19.6 m/s^2"],
+            correctAnswer: 1
+          },
+          {
+            id: 23,
+            category: "Science",
+            question: "The dense central part of an atom is known as:",
+            options: ["Electron cloud", "Nucleus", "Orbit", "Shell"],
+            correctAnswer: 1
+          },
+          {
+            id: 24,
+            category: "Science",
+            question: "Botany is the scientific study of:",
+            options: ["Animals", "Plants", "Rocks", "Microchips"],
+            correctAnswer: 1
+          },
+          {
+            id: 25,
+            category: "Science",
+            question: "At standard atmospheric pressure, water boils at:",
+            options: ["90 degrees C", "100 degrees C", "110 degrees C", "120 degrees C"],
+            correctAnswer: 1
+          }
+        ];
+
+        const TECHNOLOGY_QUESTIONS = [
+          {
+            id: 26,
+            category: "Technology",
+            question: "In C, which keyword is used to declare a value that cannot be modified?",
+            options: ["static", "volatile", "const", "register"],
+            correctAnswer: 2
+          },
+          {
+            id: 27,
+            category: "Technology",
+            question: "Which format specifier is used for an integer in C?",
+            options: ["%f", "%d", "%s", "%c"],
+            correctAnswer: 1
+          },
+          {
+            id: 28,
+            category: "Technology",
+            question: "Which operator represents logical AND in C?",
+            options: ["&", "&&", "||", "!"],
+            correctAnswer: 1
+          },
+          {
+            id: 29,
+            category: "Technology",
+            question: "Which syntax correctly represents a Python list comprehension pattern?",
+            options: [
+              "[x where x in items]",
+              "(x for x in items)",
+              "[x for x in items]",
+              "{x as items}"
+            ],
+            correctAnswer: 2
+          },
+          {
+            id: 30,
+            category: "Technology",
+            question: "Which package installer is commonly used with Python?",
+            options: ["pip", "apt", "brew", "npm"],
+            correctAnswer: 0
+          },
+          {
+            id: 31,
+            category: "Technology",
+            question: "Which Python dictionary method safely returns a value with a default fallback?",
+            options: ["insert()", "get()", "append()", "extend()"],
+            correctAnswer: 1
+          },
+          {
+            id: 32,
+            category: "Technology",
+            question: "HTML stands for:",
+            options: [
+              "HyperText Makeup Language",
+              "HighText Machine Language",
+              "HyperText Markup Language",
+              "Hyper Transfer Main Link"
+            ],
+            correctAnswer: 2
+          },
+          {
+            id: 33,
+            category: "Technology",
+            question: "Which CSS property changes the text color?",
+            options: ["text-style", "font-color", "color", "foreground"],
+            correctAnswer: 2
+          },
+          {
+            id: 34,
+            category: "Technology",
+            question: "Which language is directly used in browsers for dynamic client-side behavior?",
+            options: ["JavaScript", "C", "SQL", "Go"],
+            correctAnswer: 0
+          },
+          {
+            id: 35,
+            category: "Technology",
+            question: "HTTP status code 404 means:",
+            options: ["Success", "Unauthorized", "Server Error", "Not Found"],
+            correctAnswer: 3
+          },
+          {
+            id: 36,
+            category: "Technology",
+            question: "Which SQL command retrieves data from a table?",
+            options: ["INSERT", "SELECT", "UPDATE", "DELETE"],
+            correctAnswer: 1
+          },
+          {
+            id: 37,
+            category: "Technology",
+            question: "Which Git command is used to copy a remote repository locally?",
+            options: ["git fetch", "git clone", "git pull", "git init"],
+            correctAnswer: 1
+          },
+          {
+            id: 38,
+            category: "Technology",
+            question: "In C, which header file is required for printf()?",
+            options: ["stdlib.h", "math.h", "stdio.h", "string.h"],
+            correctAnswer: 2
+          },
+          {
+            id: 39,
+            category: "Technology",
+            question: "Which keyword defines a function in Python?",
+            options: ["function", "def", "fun", "lambda"],
+            correctAnswer: 1
+          },
+          {
+            id: 40,
+            category: "Technology",
+            question: "Which popular JavaScript library is focused on building UI components?",
+            options: ["React", "NumPy", "Django", "Pandas"],
+            correctAnswer: 0
+          },
+          {
+            id: 41,
+            category: "Technology",
+            question: "Which HTML tag is used to include JavaScript in a web page?",
+            options: ["<js>", "<script>", "<javascript>", "<code>"],
+            correctAnswer: 1
+          },
+          {
+            id: 42,
+            category: "Technology",
+            question: "In CSS Flexbox, which property controls alignment along the main axis?",
+            options: ["align-items", "justify-content", "align-content", "place-content"],
+            correctAnswer: 1
+          },
+          {
+            id: 43,
+            category: "Technology",
+            question: "Which protocol encrypts web traffic between browser and server?",
+            options: ["FTP", "HTTP", "HTTPS", "SMTP"],
+            correctAnswer: 2
+          },
+          {
+            id: 44,
+            category: "Technology",
+            question: "In C, which loop is guaranteed to execute at least once?",
+            options: ["for", "while", "do...while", "foreach"],
+            correctAnswer: 2
+          },
+          {
+            id: 45,
+            category: "Technology",
+            question: "Which Python type is immutable?",
+            options: ["list", "set", "tuple", "dictionary"],
+            correctAnswer: 2
+          },
+          {
+            id: 46,
+            category: "Technology",
+            question: "Which JavaScript function converts a JSON string into an object?",
+            options: ["JSON.stringify()", "JSON.objectify()", "JSON.parse()", "JSON.decode()"],
+            correctAnswer: 2
+          },
+          {
+            id: 47,
+            category: "Technology",
+            question: "Which semantic HTML element is intended for the primary content area?",
+            options: ["<section>", "<main>", "<footer>", "<aside>"],
+            correctAnswer: 1
+          },
+          {
+            id: 48,
+            category: "Technology",
+            question: "What is the primary purpose of CSS media queries?",
+            options: [
+              "Database connection",
+              "Server-side rendering",
+              "Responsive design rules",
+              "Caching JavaScript files"
+            ],
+            correctAnswer: 2
+          },
+          {
+            id: 49,
+            category: "Technology",
+            question: "In C, a pointer variable stores:",
+            options: ["A character", "A floating value", "A memory address", "A file descriptor only"],
+            correctAnswer: 2
+          },
+          {
+            id: 50,
+            category: "Technology",
+            question: "A core REST architecture principle is that requests should be:",
+            options: ["Stateful", "Encrypted with FTP", "Stateless", "Synchronous only"],
+            correctAnswer: 2
+          }
+        ];
+
+        const MATHEMATICS_QUESTIONS = [
+          {
+            id: 51,
+            category: "Mathematics",
+            question: "What is the approximate value of pi?",
+            options: ["2.14159", "3.14159", "4.14159", "5.14159"],
+            correctAnswer: 1
+          },
+          {
+            id: 52,
+            category: "Mathematics",
+            question: "What is the derivative of x^2 with respect to x?",
+            options: ["x", "2x", "x^2", "2"],
+            correctAnswer: 1
+          },
+          {
+            id: 53,
+            category: "Mathematics",
+            question: "The integral of 1/x dx is:",
+            options: ["x^2 / 2 + C", "ln|x| + C", "1 / (x^2) + C", "e^x + C"],
+            correctAnswer: 1
+          },
+          {
+            id: 54,
+            category: "Mathematics",
+            question: "Solve: 2x + 6 = 14",
+            options: ["x = 3", "x = 4", "x = 5", "x = 6"],
+            correctAnswer: 1
+          },
+          {
+            id: 55,
+            category: "Mathematics",
+            question: "The sum of the interior angles of a triangle is:",
+            options: ["90 degrees", "180 degrees", "270 degrees", "360 degrees"],
+            correctAnswer: 1
+          },
+          {
+            id: 56,
+            category: "Mathematics",
+            question: "Which of the following is a prime number?",
+            options: ["21", "25", "29", "39"],
+            correctAnswer: 2
+          },
+          {
+            id: 57,
+            category: "Mathematics",
+            question: "In a right-angled triangle, the relation between sides is:",
+            options: ["a + b = c", "a^2 + b^2 = c^2", "ab = c", "a^2 - b^2 = c^2"],
+            correctAnswer: 1
+          },
+          {
+            id: 58,
+            category: "Mathematics",
+            question: "What is the probability of getting heads in a fair coin toss?",
+            options: ["1/4", "1/3", "1/2", "1"],
+            correctAnswer: 2
+          },
+          {
+            id: 59,
+            category: "Mathematics",
+            question: "What is 5 factorial (5!)?",
+            options: ["20", "60", "120", "240"],
+            correctAnswer: 2
+          },
+          {
+            id: 60,
+            category: "Mathematics",
+            question: "Find the arithmetic mean of 2, 4, 6, 8.",
+            options: ["4", "5", "6", "7"],
+            correctAnswer: 1
+          },
+          {
+            id: 61,
+            category: "Mathematics",
+            question: "What is the slope formula for points (x1, y1) and (x2, y2)?",
+            options: [
+              "(x2 - x1) / (y2 - y1)",
+              "(y2 - y1) / (x2 - x1)",
+              "(x1 + x2) / (y1 + y2)",
+              "(y1 - y2) / (x1 + x2)"
+            ],
+            correctAnswer: 1
+          },
+          {
+            id: 62,
+            category: "Mathematics",
+            question: "Equation of a circle centered at origin with radius r is:",
+            options: ["x + y = r", "x^2 + y^2 = r^2", "xy = r", "x^2 - y^2 = r^2"],
+            correctAnswer: 1
+          },
+          {
+            id: 63,
+            category: "Mathematics",
+            question: "What is the value of 7^0?",
+            options: ["0", "1", "7", "Undefined"],
+            correctAnswer: 1
+          },
+          {
+            id: 64,
+            category: "Mathematics",
+            question: "The quadratic formula for ax^2 + bx + c = 0 is:",
+            options: [
+              "x = (-b +/- sqrt(b^2 - 4ac)) / 2a",
+              "x = (-b +/- sqrt(b^2 + 4ac)) / 2a",
+              "x = (b +/- sqrt(b^2 - ac)) / a",
+              "x = (-a +/- sqrt(a^2 - 4bc)) / 2b"
+            ],
+            correctAnswer: 0
+          },
+          {
+            id: 65,
+            category: "Mathematics",
+            question: "What is the LCM of 12 and 18?",
+            options: ["24", "30", "36", "48"],
+            correctAnswer: 2
+          },
+          {
+            id: 66,
+            category: "Mathematics",
+            question: "What is the GCD (HCF) of 20 and 30?",
+            options: ["5", "10", "15", "20"],
+            correctAnswer: 1
+          },
+          {
+            id: 67,
+            category: "Mathematics",
+            question: "If matrix A is 2x3 and matrix B is 3x4, then AB has dimensions:",
+            options: ["2x4", "3x3", "4x2", "2x3"],
+            correctAnswer: 0
+          },
+          {
+            id: 68,
+            category: "Mathematics",
+            question: "What is sin(90 degrees)?",
+            options: ["0", "1/2", "1", "Undefined"],
+            correctAnswer: 2
+          },
+          {
+            id: 69,
+            category: "Mathematics",
+            question: "What is log10(1000)?",
+            options: ["2", "3", "10", "100"],
+            correctAnswer: 1
+          },
+          {
+            id: 70,
+            category: "Mathematics",
+            question:
+              "Find the sum of the first five terms of the arithmetic sequence 2, 5, 8, 11, 14.",
+            options: ["35", "40", "45", "50"],
+            correctAnswer: 1
+          },
+          {
+            id: 71,
+            category: "Mathematics",
+            question: "What is the area of a circle of radius 7 units (using pi = 22/7)?",
+            options: ["44 square units", "88 square units", "132 square units", "154 square units"],
+            correctAnswer: 3
+          },
+          {
+            id: 72,
+            category: "Mathematics",
+            question: "Convert 0.75 into fraction form.",
+            options: ["1/2", "2/3", "3/4", "4/5"],
+            correctAnswer: 2
+          },
+          {
+            id: 73,
+            category: "Mathematics",
+            question: "What is the complement of 35 degrees?",
+            options: ["45 degrees", "50 degrees", "55 degrees", "65 degrees"],
+            correctAnswer: 2
+          },
+          {
+            id: 74,
+            category: "Mathematics",
+            question: "Solve |x - 3| = 5",
+            options: ["x = 8 only", "x = -2 only", "x = -2 or x = 8", "x = 2 or x = 8"],
+            correctAnswer: 2
+          },
+          {
+            id: 75,
+            category: "Mathematics",
+            question: "How many permutations can be formed using the letters A, B, and C?",
+            options: ["3", "4", "6", "9"],
+            correctAnswer: 2
+          }
+        ];
+
+        const GENERAL_KNOWLEDGE_QUESTIONS = [
+          {
+            id: 76,
+            category: "General Knowledge",
+            question: "What is the capital city of Australia?",
+            options: ["Sydney", "Canberra", "Melbourne", "Perth"],
+            correctAnswer: 1
+          },
+          {
+            id: 77,
+            category: "General Knowledge",
+            question: "In which year was the United Nations founded?",
+            options: ["1919", "1939", "1945", "1955"],
+            correctAnswer: 2
+          },
+          {
+            id: 78,
+            category: "General Knowledge",
+            question: "Which is the largest ocean on Earth?",
+            options: ["Atlantic Ocean", "Indian Ocean", "Arctic Ocean", "Pacific Ocean"],
+            correctAnswer: 3
+          },
+          {
+            id: 79,
+            category: "General Knowledge",
+            question: "What is the currency of Japan?",
+            options: ["Won", "Yen", "Dollar", "Ruble"],
+            correctAnswer: 1
+          },
+          {
+            id: 80,
+            category: "General Knowledge",
+            question: "On which date was the Constitution of India adopted?",
+            options: ["15 August 1947", "26 January 1950", "26 November 1949", "2 October 1948"],
+            correctAnswer: 2
+          },
+          {
+            id: 81,
+            category: "General Knowledge",
+            question: "Who was the first human to walk on the Moon?",
+            options: ["Yuri Gagarin", "Buzz Aldrin", "Neil Armstrong", "Michael Collins"],
+            correctAnswer: 2
+          },
+          {
+            id: 82,
+            category: "General Knowledge",
+            question: "Which river is often cited as the longest in the world in standard GK exams?",
+            options: ["Amazon", "Yangtze", "Nile", "Mississippi"],
+            correctAnswer: 2
+          },
+          {
+            id: 83,
+            category: "General Knowledge",
+            question: "Which is the largest planet in our solar system?",
+            options: ["Earth", "Saturn", "Mars", "Jupiter"],
+            correctAnswer: 3
+          },
+          {
+            id: 84,
+            category: "General Knowledge",
+            question: "The headquarters of the World Health Organization (WHO) is in:",
+            options: ["New York", "Geneva", "Paris", "Vienna"],
+            correctAnswer: 1
+          },
+          {
+            id: 85,
+            category: "General Knowledge",
+            question: "What is the national animal of India?",
+            options: ["Asiatic Lion", "Bengal Tiger", "Indian Elephant", "Leopard"],
+            correctAnswer: 1
+          },
+          {
+            id: 86,
+            category: "General Knowledge",
+            question: "The Summer Olympic Games are held every:",
+            options: ["2 years", "3 years", "4 years", "5 years"],
+            correctAnswer: 2
+          },
+          {
+            id: 87,
+            category: "General Knowledge",
+            question: "Who is credited with inventing the practical telephone?",
+            options: [
+              "Thomas Edison",
+              "Nikola Tesla",
+              "Alexander Graham Bell",
+              "Guglielmo Marconi"
+            ],
+            correctAnswer: 2
+          },
+          {
+            id: 88,
+            category: "General Knowledge",
+            question: "Which country is known as the Land of the Rising Sun?",
+            options: ["China", "Japan", "South Korea", "Thailand"],
+            correctAnswer: 1
+          },
+          {
+            id: 89,
+            category: "General Knowledge",
+            question: "India gained independence in:",
+            options: ["1945", "1947", "1950", "1952"],
+            correctAnswer: 1
+          },
+          {
+            id: 90,
+            category: "General Knowledge",
+            question: "Which is the largest hot desert in the world?",
+            options: ["Gobi Desert", "Kalahari Desert", "Sahara Desert", "Atacama Desert"],
+            correctAnswer: 2
+          },
+          {
+            id: 91,
+            category: "General Knowledge",
+            question: "Who wrote the play Hamlet?",
+            options: ["Charles Dickens", "William Shakespeare", "Leo Tolstoy", "George Orwell"],
+            correctAnswer: 1
+          },
+          {
+            id: 92,
+            category: "General Knowledge",
+            question: "What is the smallest prime number?",
+            options: ["0", "1", "2", "3"],
+            correctAnswer: 2
+          },
+          {
+            id: 93,
+            category: "General Knowledge",
+            question: "What is the chemical symbol for gold?",
+            options: ["Ag", "Gd", "Au", "Go"],
+            correctAnswer: 2
+          },
+          {
+            id: 94,
+            category: "General Knowledge",
+            question: "World Environment Day is observed on:",
+            options: ["5 June", "22 April", "16 September", "1 May"],
+            correctAnswer: 0
+          },
+          {
+            id: 95,
+            category: "General Knowledge",
+            question: "What is the currency of the United Kingdom?",
+            options: ["Euro", "Pound Sterling", "Franc", "Dollar"],
+            correctAnswer: 1
+          },
+          {
+            id: 96,
+            category: "General Knowledge",
+            question: "Which is the largest continent by land area?",
+            options: ["Africa", "Europe", "Asia", "North America"],
+            correctAnswer: 2
+          },
+          {
+            id: 97,
+            category: "General Knowledge",
+            question: "What is the official residence of the President of the United States?",
+            options: ["Capitol Building", "Pentagon", "The White House", "Camp David"],
+            correctAnswer: 2
+          },
+          {
+            id: 98,
+            category: "General Knowledge",
+            question: "The Red Fort is located in which Indian city?",
+            options: ["Agra", "Jaipur", "Delhi", "Lucknow"],
+            correctAnswer: 2
+          },
+          {
+            id: 99,
+            category: "General Knowledge",
+            question: "Which instrument is used to measure atmospheric pressure?",
+            options: ["Thermometer", "Barometer", "Hygrometer", "Anemometer"],
+            correctAnswer: 1
+          },
+          {
+            id: 100,
+            category: "General Knowledge",
+            question: "In which city is the Nobel Peace Prize traditionally awarded?",
+            options: ["Stockholm", "Copenhagen", "Helsinki", "Oslo"],
+            correctAnswer: 3
+          }
+        ];
+
+        const QUESTION_BANK_SEED = [
+          ...SCIENCE_QUESTIONS,
+          ...TECHNOLOGY_QUESTIONS,
+          ...MATHEMATICS_QUESTIONS,
+          ...GENERAL_KNOWLEDGE_QUESTIONS
+        ];
+
+        const state = {
+          currentView: "auth",
+          activeRole: null,
+          studentName: "",
+          currentQuestionIndex: 0,
+          questionBank: [],
+          userAnswers: {},
+          examStatus: "Not Started",
+          examResult: null,
+          timerState: {
+            duration: 60 * 60,
+            remaining: 60 * 60,
+            intervalId: null,
+            running: false
+          },
+          ui: {
+            showReviewTable: false,
+            adminModalOpen: false,
+            editingQuestionId: null
+          }
+        };
+
+        const CATEGORY_ORDER = ["Science", "Technology", "Mathematics", "General Knowledge"];
+
+        function showToast(message, tone = "info") {
+          const palette = {
+            info: "border-indigo-500/40 bg-indigo-500/15 text-indigo-100",
+            success: "border-emerald-500/40 bg-emerald-500/15 text-emerald-100",
+            warning: "border-amber-500/40 bg-amber-500/15 text-amber-100",
+            danger: "border-rose-500/40 bg-rose-500/15 text-rose-100"
+          };
+          const toast = document.createElement("div");
+          toast.className = `pointer-events-auto rounded-xl border px-4 py-3 text-sm shadow-lg backdrop-blur ${palette[tone] || palette.info}`;
+          toast.textContent = message;
+          toastContainer.appendChild(toast);
+          setTimeout(() => {
+            toast.style.opacity = "0";
+            toast.style.transform = "translateY(-8px)";
+            toast.style.transition = "all 200ms ease";
+          }, 2600);
+          setTimeout(() => {
+            toast.remove();
+          }, 3000);
+        }
+
+        function deepCloneQuestions(questions) {
+          return questions.map((question) => ({
+            ...question,
+            options: [...question.options]
+          }));
+        }
+
+        function isValidQuestion(question) {
+          return (
+            question &&
+            typeof question.id === "number" &&
+            CATEGORY_ORDER.includes(question.category) &&
+            typeof question.question === "string" &&
+            Array.isArray(question.options) &&
+            question.options.length === 4 &&
+            Number.isInteger(question.correctAnswer) &&
+            question.correctAnswer >= 0 &&
+            question.correctAnswer <= 3
+          );
+        }
+
+        function escapeHtml(value) {
+          return String(value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+        }
+
+        function getCategoryCounts() {
+          const result = {
+            Science: 0,
+            Technology: 0,
+            Mathematics: 0,
+            "General Knowledge": 0
+          };
+          state.questionBank.forEach((question) => {
+            if (result[question.category] !== undefined) {
+              result[question.category] += 1;
+            }
+          });
+          return result;
+        }
+
+        function formatTime(totalSeconds) {
+          const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+          const seconds = String(totalSeconds % 60).padStart(2, "0");
+          return `${minutes}:${seconds}`;
+        }
+
+        function loadQuestionBank() {
+          let parsed = null;
+          const saved = localStorage.getItem(STORAGE_KEYS.questionBank);
+          if (saved) {
+            try {
+              parsed = JSON.parse(saved);
+            } catch (error) {
+              parsed = null;
+            }
+          }
+
+          if (Array.isArray(parsed) && parsed.length > 0 && parsed.every(isValidQuestion)) {
+            state.questionBank = parsed;
+            return;
+          }
+
+          state.questionBank = deepCloneQuestions(QUESTION_BANK_SEED);
+          saveQuestionBank();
+        }
+
+        function saveQuestionBank() {
+          localStorage.setItem(STORAGE_KEYS.questionBank, JSON.stringify(state.questionBank));
+        }
+
+        function stopTimer() {
+          if (state.timerState.intervalId) {
+            clearInterval(state.timerState.intervalId);
+            state.timerState.intervalId = null;
+          }
+          state.timerState.running = false;
+        }
+
+        function resetExamState() {
+          stopTimer();
+          state.userAnswers = {};
+          state.currentQuestionIndex = 0;
+          state.timerState.remaining = state.timerState.duration;
+          state.ui.showReviewTable = false;
+          state.examResult = null;
+          state.examStatus = "Not Started";
+        }
+
+        function startTimer() {
+          stopTimer();
+          state.timerState.running = true;
+          state.timerState.remaining = state.timerState.duration;
+          updateTimerUI();
+
+          state.timerState.intervalId = setInterval(() => {
+            state.timerState.remaining -= 1;
+            if (state.timerState.remaining <= 0) {
+              state.timerState.remaining = 0;
+              updateTimerUI();
+              stopTimer();
+              submitExam("auto");
+              return;
+            }
+            updateTimerUI();
+          }, 1000);
+        }
+
+        function updateTimerUI() {
+          const timerText = document.getElementById("timer-text");
+          const timerProgress = document.getElementById("timer-progress");
+          const timerBadge = document.getElementById("timer-badge");
+          if (!timerText || !timerProgress || !timerBadge) {
+            return;
+          }
+
+          const remaining = state.timerState.remaining;
+          const duration = state.timerState.duration;
+          const ratio = Math.max(0, Math.min(1, remaining / duration));
+          timerText.textContent = formatTime(remaining);
+          timerProgress.style.width = `${ratio * 100}%`;
+
+          if (remaining <= 300) {
+            timerBadge.className =
+              "inline-flex items-center gap-2 rounded-full border border-rose-400/40 bg-rose-500/20 px-3 py-1 text-sm font-semibold text-rose-100";
+          } else if (remaining <= 900) {
+            timerBadge.className =
+              "inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-500/20 px-3 py-1 text-sm font-semibold text-amber-100";
+          } else {
+            timerBadge.className =
+              "inline-flex items-center gap-2 rounded-full border border-indigo-400/40 bg-indigo-500/20 px-3 py-1 text-sm font-semibold text-indigo-100";
+          }
+        }
+
+        /**
+         * evaluateViaCore() acts as the interface point for a C-language subprocess
+         * in a local environment. For this GitHub Pages deployment, scoring is
+         * simulated in JavaScript while keeping the same deterministic contract.
+         */
+        function evaluateViaCore(questions, userAnswers) {
+          const categoryStats = {};
+          CATEGORY_ORDER.forEach((category) => {
+            categoryStats[category] = { total: 0, correct: 0 };
+          });
+
+          let correctCount = 0;
+          let attempted = 0;
+
+          questions.forEach((question) => {
+            const selected = userAnswers[question.id];
+            categoryStats[question.category].total += 1;
+            if (selected !== undefined) {
+              attempted += 1;
+            }
+            if (selected === question.correctAnswer) {
+              correctCount += 1;
+              categoryStats[question.category].correct += 1;
+            }
+          });
+
+          const total = questions.length;
+          const percentage = total === 0 ? 0 : Number(((correctCount / total) * 100).toFixed(2));
+
+          return {
+            total,
+            attempted,
+            correctCount,
+            incorrectCount: attempted - correctCount,
+            skipped: total - attempted,
+            percentage,
+            passed: percentage >= 50,
+            categoryStats
+          };
+        }
+
+        function setView(nextView) {
+          state.currentView = nextView;
+          render();
+        }
+
+        function logout() {
+          stopTimer();
+          state.activeRole = null;
+          state.studentName = "";
+          state.currentView = "auth";
+          render();
+        }
+
+        function startExam() {
+          if (state.questionBank.length === 0) {
+            showToast("No questions available. Admin needs to add at least one question.", "warning");
+            return;
+          }
+          state.userAnswers = {};
+          state.currentQuestionIndex = 0;
+          state.examResult = null;
+          state.ui.showReviewTable = false;
+          state.examStatus = "In Progress";
+          setView("exam");
+          startTimer();
+        }
+
+        function submitExam(source = "manual") {
+          stopTimer();
+          state.examResult = evaluateViaCore(state.questionBank, state.userAnswers);
+          state.examStatus = "Completed";
+          setView("result");
+          if (source === "auto") {
+            showToast("Time is up. Exam submitted automatically.", "warning");
+          } else {
+            showToast("Exam submitted successfully.", "success");
+          }
+        }
+
+        function buildShell(title, subtitle, content, actions = "") {
+          return `
+            <main class="mx-auto min-h-screen w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+              <section class="view-enter">
+                <div class="glass rounded-2xl px-5 py-5 sm:px-8 sm:py-7">
+                  <div class="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-[0.2em] text-indigo-300">NexusExam Pro</p>
+                      <h1 class="mt-2 text-2xl font-bold text-white sm:text-3xl">${title}</h1>
+                      <p class="mt-2 max-w-3xl text-sm text-slate-300 sm:text-base">${subtitle}</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">${actions}</div>
+                  </div>
+                </div>
+                <div class="mt-5">${content}</div>
+              </section>
+            </main>
+          `;
+        }
+
+        function renderAuthView() {
+          const intro = `
+            <div class="grid gap-5 lg:grid-cols-2">
+              <article class="glass rounded-2xl p-6">
+                <div class="inline-flex items-center gap-2 rounded-full border border-indigo-400/40 bg-indigo-500/15 px-3 py-1 text-xs font-medium text-indigo-100">
+                  <i data-lucide="sparkles" class="h-4 w-4"></i>
+                  Enterprise Exam Platform
+                </div>
+                <h2 class="mt-4 text-2xl font-semibold text-white">Secure, Responsive, and Offline-Ready</h2>
+                <p class="mt-3 text-sm leading-6 text-slate-300">
+                  NexusExam Pro is optimized for instant launch on static hosting like GitHub Pages. Students can take timed exams with adaptive navigation, while admins manage the full question bank directly in-browser.
+                </p>
+                <div class="mt-6 grid gap-3 text-sm text-slate-200 sm:grid-cols-2">
+                  <div class="rounded-xl border border-slate-700/70 bg-slate-900/45 p-3">
+                    <p class="font-semibold text-white">100 Preloaded MCQs</p>
+                    <p class="mt-1 text-slate-300">Science, Technology, Math, and General Knowledge.</p>
+                  </div>
+                  <div class="rounded-xl border border-slate-700/70 bg-slate-900/45 p-3">
+                    <p class="font-semibold text-white">60-Min Countdown</p>
+                    <p class="mt-1 text-slate-300">Auto-submission when the timer reaches zero.</p>
+                  </div>
+                </div>
+              </article>
+
+              <div class="grid gap-5">
+                <article class="glass rounded-2xl p-6">
+                  <h3 class="flex items-center gap-2 text-lg font-semibold text-white">
+                    <i data-lucide="graduation-cap" class="h-5 w-5 text-indigo-300"></i>
+                    Student Login
+                  </h3>
+                  <p class="mt-1 text-sm text-slate-300">Enter your name to continue to the student lobby.</p>
+                  <form id="student-login-form" class="mt-4 space-y-3">
+                    <label class="block text-sm">
+                      <span class="mb-1 block text-slate-300">Full Name</span>
+                      <input
+                        id="student-name-input"
+                        type="text"
+                        required
+                        placeholder="e.g., Aisha Verma"
+                        class="w-full rounded-xl border border-slate-600 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 outline-none ring-indigo-500 transition focus:ring-2"
+                      />
+                    </label>
+                    <button
+                      type="submit"
+                      class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500"
+                    >
+                      <i data-lucide="log-in" class="h-4 w-4"></i>
+                      Continue as Student
+                    </button>
+                  </form>
+                </article>
+
+                <article class="glass rounded-2xl p-6">
+                  <h3 class="flex items-center gap-2 text-lg font-semibold text-white">
+                    <i data-lucide="shield-check" class="h-5 w-5 text-indigo-300"></i>
+                    Admin Login
+                  </h3>
+                  <p class="mt-1 text-sm text-slate-300">Use admin credentials to manage question operations.</p>
+                  <form id="admin-login-form" class="mt-4 space-y-3">
+                    <label class="block text-sm">
+                      <span class="mb-1 block text-slate-300">Email</span>
+                      <input
+                        id="admin-email-input"
+                        type="email"
+                        required
+                        placeholder="admin@nexus.com"
+                        class="w-full rounded-xl border border-slate-600 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 outline-none ring-indigo-500 transition focus:ring-2"
+                      />
+                    </label>
+                    <label class="block text-sm">
+                      <span class="mb-1 block text-slate-300">Password</span>
+                      <input
+                        id="admin-password-input"
+                        type="password"
+                        required
+                        placeholder="admin123"
+                        class="w-full rounded-xl border border-slate-600 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 outline-none ring-indigo-500 transition focus:ring-2"
+                      />
+                    </label>
+                    <button
+                      type="submit"
+                      class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-500"
+                    >
+                      <i data-lucide="lock-keyhole" class="h-4 w-4"></i>
+                      Continue as Admin
+                    </button>
+                  </form>
+                </article>
+              </div>
+            </div>
+          `;
+
+          return buildShell(
+            "Welcome to NexusExam Pro",
+            "A high-performance web-based examination portal with student and admin workflows running fully client-side.",
+            intro
+          );
+        }
+
+        function renderStudentLobby() {
+          const instructions = `
+            <div class="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
+              <article class="glass rounded-2xl p-6">
+                <h2 class="text-xl font-semibold text-white">Exam Instructions</h2>
+                <ol class="mt-4 list-decimal space-y-2 pl-5 text-sm text-slate-300">
+                  <li>The exam duration is exactly <span class="font-semibold text-indigo-200">60 minutes</span>.</li>
+                  <li>Each question has one correct option. Choose carefully before moving on.</li>
+                  <li>You can use Previous, Next, and the Question Grid to navigate freely.</li>
+                  <li>Unsubmitted attempts are auto-evaluated when time reaches zero.</li>
+                  <li>Pass criteria: <span class="font-semibold text-emerald-200">50% or above</span>.</li>
+                </ol>
+                <button
+                  id="start-exam-btn"
+                  class="mt-6 inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-indigo-500"
+                >
+                  <i data-lucide="play-circle" class="h-4 w-4"></i>
+                  Start Exam
+                </button>
+              </article>
+
+              <article class="glass rounded-2xl p-6">
+                <h3 class="text-lg font-semibold text-white">Candidate Brief</h3>
+                <dl class="mt-4 space-y-3 text-sm">
+                  <div class="flex items-center justify-between rounded-xl border border-slate-700/80 bg-slate-900/50 px-3 py-2">
+                    <dt class="text-slate-300">Name</dt>
+                    <dd class="font-semibold text-white">${escapeHtml(state.studentName)}</dd>
+                  </div>
+                  <div class="flex items-center justify-between rounded-xl border border-slate-700/80 bg-slate-900/50 px-3 py-2">
+                    <dt class="text-slate-300">Questions</dt>
+                    <dd class="font-semibold text-white">${state.questionBank.length}</dd>
+                  </div>
+                  <div class="flex items-center justify-between rounded-xl border border-slate-700/80 bg-slate-900/50 px-3 py-2">
+                    <dt class="text-slate-300">Duration</dt>
+                    <dd class="font-semibold text-white">60 Minutes</dd>
+                  </div>
+                  <div class="flex items-center justify-between rounded-xl border border-slate-700/80 bg-slate-900/50 px-3 py-2">
+                    <dt class="text-slate-300">Format</dt>
+                    <dd class="font-semibold text-white">Single Correct MCQ</dd>
+                  </div>
+                </dl>
+              </article>
+            </div>
+          `;
+
+          const actions = `
+            <button id="logout-btn" class="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-900/60 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-slate-800/70">
+              <i data-lucide="log-out" class="h-4 w-4"></i>
+              Logout
+            </button>
+          `;
+
+          return buildShell(
+            `Student Lobby - ${escapeHtml(state.studentName)}`,
+            "Review instructions and launch your exam attempt.",
+            instructions,
+            actions
+          );
+        }
+
+        function renderExamView() {
+          const totalQuestions = state.questionBank.length;
+          const question = state.questionBank[state.currentQuestionIndex];
+          const answeredCount = Object.keys(state.userAnswers).length;
+          const selectedAnswer = state.userAnswers[question.id];
+
+          const options = question.options
+            .map((option, index) => {
+              const isSelected = selectedAnswer === index;
+              return `
+                <button
+                  type="button"
+                  data-option="${index}"
+                  class="w-full rounded-xl border px-4 py-3 text-left text-sm transition ${
+                    isSelected
+                      ? "border-indigo-400 bg-indigo-500/20 text-indigo-100"
+                      : "border-slate-600 bg-slate-900/55 text-slate-200 hover:border-slate-500 hover:bg-slate-800/70"
+                  }"
+                >
+                  <span class="mr-2 inline-flex h-6 w-6 items-center justify-center rounded-full border ${
+                    isSelected ? "border-indigo-300 bg-indigo-400/25" : "border-slate-500"
+                  } text-xs font-semibold">${String.fromCharCode(65 + index)}</span>
+                  ${escapeHtml(option)}
+                </button>
+              `;
+            })
+            .join("");
+
+          const grid = state.questionBank
+            .map((item, index) => {
+              const isCurrent = index === state.currentQuestionIndex;
+              const isAnswered = state.userAnswers[item.id] !== undefined;
+              let styleClass = "border-slate-600 bg-slate-900/65 text-slate-200 hover:bg-slate-800";
+              if (isAnswered) {
+                styleClass = "border-emerald-400/40 bg-emerald-500/20 text-emerald-100 hover:bg-emerald-500/30";
+              }
+              if (isCurrent) {
+                styleClass = "border-indigo-300 bg-indigo-600 text-white";
+              }
+
+              return `<button type="button" data-jump="${index}" class="rounded-lg border px-2 py-1 text-xs font-semibold transition ${styleClass}">${index + 1}</button>`;
+            })
+            .join("");
+
+          const examPanel = `
+            <div class="grid gap-5 xl:grid-cols-[1.7fr_1fr]">
+              <section class="glass rounded-2xl p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <p class="text-xs uppercase tracking-[0.16em] text-indigo-300">${escapeHtml(question.category)}</p>
+                    <h2 class="mt-1 text-lg font-semibold text-white">
+                      Question ${state.currentQuestionIndex + 1} of ${totalQuestions}
+                    </h2>
+                  </div>
+                  <span class="rounded-full border border-slate-600 bg-slate-900/70 px-3 py-1 text-xs font-semibold text-slate-200">
+                    Answered ${answeredCount}/${totalQuestions}
+                  </span>
+                </div>
+
+                <p class="mt-5 text-base leading-7 text-slate-100">${escapeHtml(question.question)}</p>
+                <div class="mt-5 space-y-3">${options}</div>
+
+                <div class="mt-6 flex flex-wrap items-center gap-3">
+                  <button
+                    id="prev-question-btn"
+                    type="button"
+                    ${state.currentQuestionIndex === 0 ? "disabled" : ""}
+                    class="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-900/65 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-45"
+                  >
+                    <i data-lucide="arrow-left" class="h-4 w-4"></i>
+                    Previous
+                  </button>
+                  <button
+                    id="next-question-btn"
+                    type="button"
+                    ${state.currentQuestionIndex === totalQuestions - 1 ? "disabled" : ""}
+                    class="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-900/65 px-4 py-2 text-sm font-semibold text-slate-100 transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-45"
+                  >
+                    Next
+                    <i data-lucide="arrow-right" class="h-4 w-4"></i>
+                  </button>
+                  <button
+                    id="submit-exam-btn"
+                    type="button"
+                    class="ml-auto inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-500"
+                  >
+                    <i data-lucide="check-circle-2" class="h-4 w-4"></i>
+                    Submit Exam
+                  </button>
+                </div>
+              </section>
+
+              <aside class="glass rounded-2xl p-6">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-base font-semibold text-white">Question Grid</h3>
+                  <span class="text-xs text-slate-300">Jump to any question</span>
+                </div>
+                <div class="mt-4 grid grid-cols-8 gap-2 sm:grid-cols-10 xl:grid-cols-7">${grid}</div>
+                <div class="mt-5 space-y-2 text-xs text-slate-300">
+                  <p class="flex items-center gap-2"><span class="inline-block h-3 w-3 rounded border border-indigo-300 bg-indigo-600"></span> Current</p>
+                  <p class="flex items-center gap-2"><span class="inline-block h-3 w-3 rounded border border-emerald-400/40 bg-emerald-500/30"></span> Answered</p>
+                  <p class="flex items-center gap-2"><span class="inline-block h-3 w-3 rounded border border-slate-600 bg-slate-900/70"></span> Unanswered</p>
+                </div>
+              </aside>
+            </div>
+          `;
+
+          const actions = `
+            <span id="timer-badge" class="inline-flex items-center gap-2 rounded-full border border-indigo-400/40 bg-indigo-500/20 px-3 py-1 text-sm font-semibold text-indigo-100">
+              <i data-lucide="timer" class="h-4 w-4"></i>
+              <span id="timer-text">${formatTime(state.timerState.remaining)}</span>
+            </span>
+          `;
+
+          return buildShell(
+            "Examination In Progress",
+            "Focus on one question at a time. Your attempt will auto-submit when time expires.",
+            `
+              <div class="glass mb-4 rounded-2xl p-4">
+                <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800/90">
+                  <div id="timer-progress" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-indigo-400 to-emerald-400 transition-[width] duration-500" style="width: ${(state.timerState.remaining / state.timerState.duration) * 100}%"></div>
+                </div>
+                <div class="mt-2 flex items-center justify-between text-xs text-slate-300">
+                  <span>Remaining Time</span>
+                  <span>Auto-submit at 00:00</span>
+                </div>
+              </div>
+              ${examPanel}
+            `,
+            actions
+          );
+        }
+
+        function renderResultView() {
+          const result = state.examResult;
+          if (!result) {
+            return buildShell(
+              "No Result Available",
+              "Start an exam attempt to generate your score card.",
+              `<div class="glass rounded-2xl p-6">
+                <button id="back-to-lobby-btn" class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">
+                  <i data-lucide="arrow-left-circle" class="h-4 w-4"></i>
+                  Back to Lobby
+                </button>
+              </div>`
+            );
+          }
+
+          const ringColor = result.passed ? "#10b981" : "#f43f5e";
+          const ringBackground = `conic-gradient(${ringColor} ${result.percentage}%, rgba(51, 65, 85, 0.4) ${result.percentage}% 100%)`;
+
+          const breakdownRows = CATEGORY_ORDER.map((category) => {
+            const stat = result.categoryStats[category];
+            const percent = stat.total === 0 ? 0 : Math.round((stat.correct / stat.total) * 100);
+            return `
+              <div class="rounded-xl border border-slate-700/80 bg-slate-900/50 p-3">
+                <div class="mb-2 flex items-center justify-between text-sm">
+                  <span class="font-medium text-slate-200">${category}</span>
+                  <span class="text-slate-300">${stat.correct}/${stat.total}</span>
+                </div>
+                <div class="h-2 overflow-hidden rounded-full bg-slate-800">
+                  <div class="h-full rounded-full bg-indigo-500" style="width: ${percent}%"></div>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          const reviewTable = state.ui.showReviewTable
+            ? `
+              <div class="glass mt-5 rounded-2xl p-4">
+                <h3 class="text-base font-semibold text-white">Answer Review</h3>
+                <div class="soft-scroll mt-3 max-h-[380px] overflow-auto rounded-xl border border-slate-700/80">
+                  <table class="min-w-full text-left text-xs sm:text-sm">
+                    <thead class="sticky top-0 bg-slate-900/95 text-slate-200">
+                      <tr>
+                        <th class="px-3 py-2">#</th>
+                        <th class="px-3 py-2">Category</th>
+                        <th class="px-3 py-2">Your Answer</th>
+                        <th class="px-3 py-2">Correct Answer</th>
+                        <th class="px-3 py-2">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-700/70">
+                      ${state.questionBank
+                        .map((question, index) => {
+                          const selected = state.userAnswers[question.id];
+                          const selectedText =
+                            selected === undefined ? "Not Attempted" : question.options[selected];
+                          const correctText = question.options[question.correctAnswer];
+                          const isCorrect = selected === question.correctAnswer;
+                          return `
+                            <tr class="bg-slate-900/40">
+                              <td class="px-3 py-2 text-slate-200">${index + 1}</td>
+                              <td class="px-3 py-2 text-slate-300">${escapeHtml(question.category)}</td>
+                              <td class="px-3 py-2 text-slate-200">${escapeHtml(selectedText)}</td>
+                              <td class="px-3 py-2 text-slate-100">${escapeHtml(correctText)}</td>
+                              <td class="px-3 py-2">
+                                <span class="rounded-full px-2 py-1 text-[11px] font-semibold ${
+                                  isCorrect
+                                    ? "bg-emerald-500/20 text-emerald-100"
+                                    : "bg-rose-500/20 text-rose-100"
+                                }">
+                                  ${isCorrect ? "Correct" : "Incorrect"}
+                                </span>
+                              </td>
+                            </tr>
+                          `;
+                        })
+                        .join("")}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `
+            : "";
+
+          const actions = `
+            <button id="restart-exam-btn" class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">
+              <i data-lucide="rotate-ccw" class="h-4 w-4"></i>
+              Retake Exam
+            </button>
+            <button id="back-to-lobby-btn" class="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-900/60 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-slate-800/75">
+              <i data-lucide="home" class="h-4 w-4"></i>
+              Lobby
+            </button>
+            <button id="logout-btn" class="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-900/60 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-slate-800/75">
+              <i data-lucide="log-out" class="h-4 w-4"></i>
+              Logout
+            </button>
+          `;
+
+          return buildShell(
+            "Result Score Card",
+            "Your exam attempt has been evaluated with the local core engine.",
+            `
+              <div class="grid gap-5 lg:grid-cols-[1.1fr_1fr]">
+                <article class="glass rounded-2xl p-6">
+                  <div class="flex flex-wrap items-center gap-5">
+                    <div
+                      class="relative flex h-44 w-44 items-center justify-center rounded-full p-3"
+                      style="background: ${ringBackground}"
+                    >
+                      <div class="flex h-full w-full items-center justify-center rounded-full bg-slate-900/95">
+                        <div class="text-center">
+                          <p class="text-3xl font-bold text-white">${result.percentage}%</p>
+                          <p class="text-xs text-slate-400">Overall Score</p>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex-1 space-y-3">
+                      <span class="inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                        result.passed
+                          ? "border border-emerald-400/40 bg-emerald-500/20 text-emerald-100"
+                          : "border border-rose-400/40 bg-rose-500/20 text-rose-100"
+                      }">
+                        ${result.passed ? "PASS" : "FAIL"}
+                      </span>
+                      <div class="grid gap-2 text-sm sm:grid-cols-2">
+                        <div class="rounded-xl border border-slate-700/80 bg-slate-900/50 px-3 py-2">
+                          <p class="text-slate-300">Correct</p>
+                          <p class="text-lg font-semibold text-emerald-200">${result.correctCount}</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-700/80 bg-slate-900/50 px-3 py-2">
+                          <p class="text-slate-300">Incorrect</p>
+                          <p class="text-lg font-semibold text-rose-200">${result.incorrectCount}</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-700/80 bg-slate-900/50 px-3 py-2">
+                          <p class="text-slate-300">Attempted</p>
+                          <p class="text-lg font-semibold text-slate-100">${result.attempted}</p>
+                        </div>
+                        <div class="rounded-xl border border-slate-700/80 bg-slate-900/50 px-3 py-2">
+                          <p class="text-slate-300">Skipped</p>
+                          <p class="text-lg font-semibold text-slate-100">${result.skipped}</p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </article>
+
+                <article class="glass rounded-2xl p-6">
+                  <h3 class="text-lg font-semibold text-white">Category Performance</h3>
+                  <div class="mt-4 space-y-3">${breakdownRows}</div>
+                </article>
+              </div>
+
+              <div class="mt-5">
+                <button
+                  id="toggle-review-btn"
+                  class="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-900/60 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-slate-800/80"
+                >
+                  <i data-lucide="${state.ui.showReviewTable ? "eye-off" : "table-properties"}" class="h-4 w-4"></i>
+                  ${state.ui.showReviewTable ? "Hide Detailed Review" : "Show Detailed Review"}
+                </button>
+              </div>
+              ${reviewTable}
+            `,
+            actions
+          );
+        }
+
+        function renderAdminView() {
+          const counts = getCategoryCounts();
+          const maxCount = Math.max(...Object.values(counts), 1);
+          const examStatusClass =
+            state.examStatus === "In Progress"
+              ? "bg-amber-500/20 text-amber-100 border-amber-400/40"
+              : state.examStatus === "Completed"
+                ? "bg-emerald-500/20 text-emerald-100 border-emerald-400/40"
+                : "bg-slate-500/20 text-slate-100 border-slate-400/30";
+
+          const cards = `
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <article class="glass rounded-2xl p-5">
+                <p class="text-sm text-slate-300">Total Questions</p>
+                <p class="mt-2 text-3xl font-bold text-white">${state.questionBank.length}</p>
+                <p class="mt-1 text-xs text-slate-400">Includes all admin customizations</p>
+              </article>
+              <article class="glass rounded-2xl p-5">
+                <p class="text-sm text-slate-300">Exam Status</p>
+                <p class="mt-2 inline-flex rounded-full border px-3 py-1 text-sm font-semibold ${examStatusClass}">
+                  ${state.examStatus}
+                </p>
+                <p class="mt-1 text-xs text-slate-400">Reflects the most recent student session</p>
+              </article>
+              <article class="glass rounded-2xl p-5">
+                <p class="text-sm text-slate-300">Latest Score</p>
+                <p class="mt-2 text-3xl font-bold text-white">${state.examResult ? `${state.examResult.percentage}%` : "--"}</p>
+                <p class="mt-1 text-xs text-slate-400">${state.examResult ? (state.examResult.passed ? "Pass" : "Fail") : "No completed attempt yet"}</p>
+              </article>
+            </div>
+          `;
+
+          const bars = CATEGORY_ORDER.map((category) => {
+            const value = counts[category];
+            const width = Math.round((value / maxCount) * 100);
+            return `
+              <div>
+                <div class="mb-1 flex items-center justify-between text-xs text-slate-300">
+                  <span>${category}</span>
+                  <span>${value}</span>
+                </div>
+                <div class="h-2 overflow-hidden rounded-full bg-slate-800">
+                  <div class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-indigo-300" style="width: ${width}%"></div>
+                </div>
+              </div>
+            `;
+          }).join("");
+
+          const tableRows = state.questionBank
+            .slice()
+            .sort((a, b) => a.id - b.id)
+            .map((question) => {
+              return `
+                <tr class="bg-slate-900/35 align-top">
+                  <td class="px-3 py-2 text-slate-200">${question.id}</td>
+                  <td class="px-3 py-2">
+                    <span class="rounded-full border border-indigo-400/35 bg-indigo-500/20 px-2 py-1 text-[11px] font-semibold text-indigo-100">
+                      ${escapeHtml(question.category)}
+                    </span>
+                  </td>
+                  <td class="px-3 py-2 text-slate-100">${escapeHtml(question.question)}</td>
+                  <td class="px-3 py-2 text-xs text-slate-300">${escapeHtml(question.options[question.correctAnswer])}</td>
+                  <td class="px-3 py-2">
+                    <div class="flex flex-wrap gap-2">
+                      <button data-question-action="edit" data-question-id="${question.id}" class="inline-flex items-center gap-1 rounded-lg border border-indigo-400/40 bg-indigo-500/20 px-2 py-1 text-[11px] font-semibold text-indigo-100 hover:bg-indigo-500/30">
+                        <i data-lucide="pencil" class="h-3.5 w-3.5"></i>
+                        Edit
+                      </button>
+                      <button data-question-action="delete" data-question-id="${question.id}" class="inline-flex items-center gap-1 rounded-lg border border-rose-400/40 bg-rose-500/20 px-2 py-1 text-[11px] font-semibold text-rose-100 hover:bg-rose-500/30">
+                        <i data-lucide="trash-2" class="h-3.5 w-3.5"></i>
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              `;
+            })
+            .join("");
+
+          const editingQuestion =
+            state.ui.editingQuestionId !== null
+              ? state.questionBank.find((question) => question.id === state.ui.editingQuestionId)
+              : null;
+
+          const modal = state.ui.adminModalOpen
+            ? `
+              <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4">
+                <div class="glass soft-scroll max-h-[90vh] w-full max-w-2xl overflow-auto rounded-2xl p-6">
+                  <div class="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 class="text-xl font-semibold text-white">${editingQuestion ? "Edit Question" : "Add New Question"}</h3>
+                      <p class="mt-1 text-sm text-slate-300">All changes persist to localStorage for refresh-safe administration.</p>
+                    </div>
+                    <button id="close-question-modal-btn" class="rounded-lg border border-slate-600 bg-slate-900/70 p-2 text-slate-200 hover:bg-slate-800">
+                      <i data-lucide="x" class="h-4 w-4"></i>
+                    </button>
+                  </div>
+                  <form id="question-form" class="mt-5 space-y-4">
+                    <div class="grid gap-3 sm:grid-cols-2">
+                      <label class="text-sm">
+                        <span class="mb-1 block text-slate-300">Category</span>
+                        <select id="question-category" required class="w-full rounded-xl border border-slate-600 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 outline-none ring-indigo-500 focus:ring-2">
+                          ${CATEGORY_ORDER.map((category) => `<option value="${category}" ${editingQuestion && editingQuestion.category === category ? "selected" : ""}>${category}</option>`).join("")}
+                        </select>
+                      </label>
+                      <label class="text-sm">
+                        <span class="mb-1 block text-slate-300">Correct Option</span>
+                        <select id="question-correct-answer" required class="w-full rounded-xl border border-slate-600 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 outline-none ring-indigo-500 focus:ring-2">
+                          ${[0, 1, 2, 3].map((index) => `<option value="${index}" ${editingQuestion && editingQuestion.correctAnswer === index ? "selected" : ""}>Option ${index + 1}</option>`).join("")}
+                        </select>
+                      </label>
+                    </div>
+
+                    <label class="block text-sm">
+                      <span class="mb-1 block text-slate-300">Question Statement</span>
+                      <textarea id="question-title" rows="3" required class="w-full rounded-xl border border-slate-600 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 outline-none ring-indigo-500 focus:ring-2">${editingQuestion ? escapeHtml(editingQuestion.question) : ""}</textarea>
+                    </label>
+
+                    <div class="grid gap-3 sm:grid-cols-2">
+                      ${[0, 1, 2, 3]
+                        .map((index) => {
+                          return `
+                            <label class="text-sm">
+                              <span class="mb-1 block text-slate-300">Option ${index + 1}</span>
+                              <input
+                                id="question-option-${index}"
+                                type="text"
+                                required
+                                value="${editingQuestion ? escapeHtml(editingQuestion.options[index]) : ""}"
+                                class="w-full rounded-xl border border-slate-600 bg-slate-900/60 px-3 py-2 text-sm text-slate-100 outline-none ring-indigo-500 focus:ring-2"
+                              />
+                            </label>
+                          `;
+                        })
+                        .join("")}
+                    </div>
+
+                    <div class="flex flex-wrap justify-end gap-2 pt-2">
+                      <button id="cancel-question-modal-btn" type="button" class="rounded-xl border border-slate-600 bg-slate-900/70 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-slate-800">
+                        Cancel
+                      </button>
+                      <button type="submit" class="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">
+                        ${editingQuestion ? "Save Updates" : "Add Question"}
+                      </button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+            `
+            : "";
+
+          const actions = `
+            <button id="open-question-modal-btn" class="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-500">
+              <i data-lucide="plus-circle" class="h-4 w-4"></i>
+              Add Question
+            </button>
+            <button id="logout-btn" class="inline-flex items-center gap-2 rounded-xl border border-slate-600 bg-slate-900/60 px-4 py-2 text-sm font-semibold text-slate-100 hover:bg-slate-800/75">
+              <i data-lucide="log-out" class="h-4 w-4"></i>
+              Logout
+            </button>
+          `;
+
+          return `
+            ${buildShell(
+              "Admin Control Center",
+              "Manage question lifecycle with local persistence and live exam analytics.",
+              `
+                ${cards}
+                <div class="mt-5 grid gap-5 xl:grid-cols-[1fr_1.5fr]">
+                  <article class="glass rounded-2xl p-5">
+                    <h3 class="text-base font-semibold text-white">Subject Breakdown</h3>
+                    <div class="mt-4 space-y-3">${bars}</div>
+                  </article>
+                  <article class="glass rounded-2xl p-5">
+                    <div class="mb-3 flex items-center justify-between gap-2">
+                      <h3 class="text-base font-semibold text-white">Question Bank CRUD</h3>
+                      <span class="rounded-full border border-slate-600 bg-slate-900/60 px-3 py-1 text-xs font-semibold text-slate-200">
+                        ${state.questionBank.length} records
+                      </span>
+                    </div>
+                    <div class="soft-scroll max-h-[480px] overflow-auto rounded-xl border border-slate-700/80">
+                      <table class="min-w-[920px] text-left text-xs sm:text-sm">
+                        <thead class="sticky top-0 bg-slate-900/95 text-slate-200">
+                          <tr>
+                            <th class="px-3 py-2">ID</th>
+                            <th class="px-3 py-2">Category</th>
+                            <th class="px-3 py-2">Question</th>
+                            <th class="px-3 py-2">Correct Option</th>
+                            <th class="px-3 py-2">Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody id="question-table-body" class="divide-y divide-slate-700/70">
+                          ${tableRows}
+                        </tbody>
+                      </table>
+                    </div>
+                  </article>
+                </div>
+              `,
+              actions
+            )}
+            ${modal}
+          `;
+        }
+
+        function render() {
+          let html = "";
+          if (state.currentView === "auth") {
+            html = renderAuthView();
+          } else if (state.currentView === "studentLobby") {
+            html = renderStudentLobby();
+          } else if (state.currentView === "exam") {
+            html = renderExamView();
+          } else if (state.currentView === "result") {
+            html = renderResultView();
+          } else if (state.currentView === "admin") {
+            html = renderAdminView();
+          }
+
+          app.innerHTML = html;
+          bindEvents();
+          if (window.lucide) {
+            window.lucide.createIcons();
+          }
+          updateTimerUI();
+        }
+
+        function bindAuthEvents() {
+          const studentForm = document.getElementById("student-login-form");
+          const adminForm = document.getElementById("admin-login-form");
+
+          if (studentForm) {
+            studentForm.addEventListener("submit", (event) => {
+              event.preventDefault();
+              const nameInput = document.getElementById("student-name-input");
+              const studentName = nameInput.value.trim();
+              if (!studentName) {
+                showToast("Please enter your name to continue.", "warning");
+                return;
+              }
+              state.activeRole = "student";
+              state.studentName = studentName;
+              state.examStatus = "Not Started";
+              setView("studentLobby");
+              showToast(`Welcome, ${studentName}.`, "success");
+            });
+          }
+
+          if (adminForm) {
+            adminForm.addEventListener("submit", (event) => {
+              event.preventDefault();
+              const email = document.getElementById("admin-email-input").value.trim().toLowerCase();
+              const password = document.getElementById("admin-password-input").value;
+
+              if (email === "admin@nexus.com" && password === "admin123") {
+                state.activeRole = "admin";
+                setView("admin");
+                showToast("Admin authenticated successfully.", "success");
+              } else {
+                showToast("Invalid admin credentials.", "danger");
+              }
+            });
+          }
+        }
+
+        function bindStudentLobbyEvents() {
+          const startButton = document.getElementById("start-exam-btn");
+          const logoutButton = document.getElementById("logout-btn");
+
+          if (startButton) {
+            startButton.addEventListener("click", startExam);
+          }
+          if (logoutButton) {
+            logoutButton.addEventListener("click", logout);
+          }
+        }
+
+        function bindExamEvents() {
+          const previousButton = document.getElementById("prev-question-btn");
+          const nextButton = document.getElementById("next-question-btn");
+          const submitButton = document.getElementById("submit-exam-btn");
+
+          previousButton?.addEventListener("click", () => {
+            state.currentQuestionIndex = Math.max(0, state.currentQuestionIndex - 1);
+            render();
+          });
+
+          nextButton?.addEventListener("click", () => {
+            state.currentQuestionIndex = Math.min(
+              state.questionBank.length - 1,
+              state.currentQuestionIndex + 1
+            );
+            render();
+          });
+
+          submitButton?.addEventListener("click", () => {
+            const shouldSubmit = window.confirm("Submit your exam now?");
+            if (shouldSubmit) {
+              submitExam("manual");
+            }
+          });
+
+          document.querySelectorAll("[data-option]").forEach((button) => {
+            button.addEventListener("click", () => {
+              const selected = Number(button.dataset.option);
+              const currentQuestion = state.questionBank[state.currentQuestionIndex];
+              state.userAnswers[currentQuestion.id] = selected;
+              render();
+            });
+          });
+
+          document.querySelectorAll("[data-jump]").forEach((button) => {
+            button.addEventListener("click", () => {
+              state.currentQuestionIndex = Number(button.dataset.jump);
+              render();
+            });
+          });
+        }
+
+        function bindResultEvents() {
+          const restartButton = document.getElementById("restart-exam-btn");
+          const backButton = document.getElementById("back-to-lobby-btn");
+          const toggleReviewButton = document.getElementById("toggle-review-btn");
+          const logoutButton = document.getElementById("logout-btn");
+
+          restartButton?.addEventListener("click", () => {
+            resetExamState();
+            startExam();
+          });
+
+          backButton?.addEventListener("click", () => {
+            stopTimer();
+            setView("studentLobby");
+          });
+
+          toggleReviewButton?.addEventListener("click", () => {
+            state.ui.showReviewTable = !state.ui.showReviewTable;
+            render();
+          });
+
+          logoutButton?.addEventListener("click", logout);
+        }
+
+        function openQuestionModal(questionId = null) {
+          state.ui.adminModalOpen = true;
+          state.ui.editingQuestionId = questionId;
+          render();
+        }
+
+        function closeQuestionModal() {
+          state.ui.adminModalOpen = false;
+          state.ui.editingQuestionId = null;
+          render();
+        }
+
+        function bindAdminEvents() {
+          const logoutButton = document.getElementById("logout-btn");
+          const openModalButton = document.getElementById("open-question-modal-btn");
+          const closeModalButton = document.getElementById("close-question-modal-btn");
+          const cancelModalButton = document.getElementById("cancel-question-modal-btn");
+          const questionForm = document.getElementById("question-form");
+          const tableBody = document.getElementById("question-table-body");
+
+          logoutButton?.addEventListener("click", logout);
+          openModalButton?.addEventListener("click", () => openQuestionModal(null));
+          closeModalButton?.addEventListener("click", closeQuestionModal);
+          cancelModalButton?.addEventListener("click", closeQuestionModal);
+
+          tableBody?.addEventListener("click", (event) => {
+            const targetButton = event.target.closest("button[data-question-action]");
+            if (!targetButton) {
+              return;
+            }
+            const action = targetButton.dataset.questionAction;
+            const questionId = Number(targetButton.dataset.questionId);
+
+            if (action === "edit") {
+              openQuestionModal(questionId);
+            }
+
+            if (action === "delete") {
+              const targetQuestion = state.questionBank.find((question) => question.id === questionId);
+              if (!targetQuestion) {
+                return;
+              }
+              const confirmed = window.confirm(
+                `Delete question #${questionId}?\n\n${targetQuestion.question}`
+              );
+              if (!confirmed) {
+                return;
+              }
+
+              state.questionBank = state.questionBank.filter((question) => question.id !== questionId);
+              saveQuestionBank();
+              render();
+              showToast("Question deleted and persisted.", "success");
+            }
+          });
+
+          questionForm?.addEventListener("submit", (event) => {
+            event.preventDefault();
+
+            const category = document.getElementById("question-category").value;
+            const questionText = document.getElementById("question-title").value.trim();
+            const options = [0, 1, 2, 3].map((index) =>
+              document.getElementById(`question-option-${index}`).value.trim()
+            );
+            const correctAnswer = Number(document.getElementById("question-correct-answer").value);
+
+            if (!questionText || options.some((option) => option.length === 0)) {
+              showToast("Please fill in question text and all four options.", "warning");
+              return;
+            }
+
+            if (!CATEGORY_ORDER.includes(category)) {
+              showToast("Invalid category selected.", "danger");
+              return;
+            }
+
+            if (state.ui.editingQuestionId !== null) {
+              state.questionBank = state.questionBank.map((question) => {
+                if (question.id !== state.ui.editingQuestionId) {
+                  return question;
+                }
+                return {
+                  ...question,
+                  category,
+                  question: questionText,
+                  options,
+                  correctAnswer
+                };
+              });
+              saveQuestionBank();
+              showToast("Question updated successfully.", "success");
+            } else {
+              const maxId = state.questionBank.reduce(
+                (maximum, question) => Math.max(maximum, question.id),
+                0
+              );
+              const newQuestion = {
+                id: maxId + 1,
+                category,
+                question: questionText,
+                options,
+                correctAnswer
+              };
+              state.questionBank.push(newQuestion);
+              saveQuestionBank();
+              showToast("New question added successfully.", "success");
+            }
+
+            state.ui.adminModalOpen = false;
+            state.ui.editingQuestionId = null;
+            render();
+          });
+        }
+
+        function bindEvents() {
+          if (state.currentView === "auth") {
+            bindAuthEvents();
+          }
+          if (state.currentView === "studentLobby") {
+            bindStudentLobbyEvents();
+          }
+          if (state.currentView === "exam") {
+            bindExamEvents();
+          }
+          if (state.currentView === "result") {
+            bindResultEvents();
+          }
+          if (state.currentView === "admin") {
+            bindAdminEvents();
+          }
+        }
+
+        if (QUESTION_BANK_SEED.length !== 100) {
+          console.error("Question seed integrity issue: expected exactly 100 questions.");
+        }
+
+        loadQuestionBank();
+        render();
+      });
+    </script>
+  </body>
+</html>
